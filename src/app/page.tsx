@@ -1,65 +1,209 @@
-import Image from "next/image";
+import HallCard from '@/components/hall/hall-card';
+import ReelsSection from '@/components/hall/reels-section';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Search, Filter, ArrowRight, Star, Users, Calendar } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+
+const FEATURED_HALLS = [
+  {
+    id: '1',
+    name: 'The Grand Palace',
+    location: 'Bandra, Mumbai',
+    price: 150000,
+    capacity: 1000,
+    rating: 4.8,
+    reviews: 124,
+    image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=800',
+    isFeatured: true,
+  },
+  {
+    id: '2',
+    name: 'Emerald Garden Resort',
+    location: 'Lonavala, Pune',
+    price: 85000,
+    capacity: 500,
+    rating: 4.5,
+    reviews: 89,
+    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=800',
+    isFeatured: true,
+  },
+  {
+    id: '3',
+    name: 'Skyline Banquet Hall',
+    location: 'Worli, Mumbai',
+    price: 120000,
+    capacity: 800,
+    rating: 4.7,
+    reviews: 156,
+    image: 'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&q=80&w=800',
+    isFeatured: true,
+  },
+];
+
+const POPULAR_HALLS = [
+  {
+    id: '4',
+    name: 'Golden Tulip Banquet',
+    location: 'Sector 29, Gurgaon',
+    price: 95000,
+    capacity: 600,
+    rating: 4.6,
+    reviews: 210,
+    image: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&q=80&w=800',
+  },
+  {
+    id: '5',
+    name: 'Royal Heritage Hall',
+    location: 'Civil Lines, Jaipur',
+    price: 75000,
+    capacity: 400,
+    rating: 4.4,
+    reviews: 67,
+    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=800',
+  },
+  {
+    id: '6',
+    name: 'Ocean View Pavilion',
+    location: 'Colaba, Mumbai',
+    price: 200000,
+    capacity: 1200,
+    rating: 4.9,
+    reviews: 45,
+    image: 'https://images.unsplash.com/photo-1522413452208-996ff3f3e740?auto=format&fit=crop&q=80&w=800',
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <div className="flex flex-col min-h-screen">
+      {/* Hero Section */}
+      <section className="relative h-[85vh] min-h-[600px] flex items-center justify-center overflow-hidden">
         <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1920"
+          alt="Wedding Hall"
+          fill
           priority
+          className="object-cover"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+        
+        <div className="container relative z-10 px-4 flex flex-col items-start space-y-8 text-white">
+          <div className="space-y-4 max-w-3xl">
+            <h1 className="text-5xl md:text-7xl font-bold leading-tight animate-fade-in-up">
+              Find the Perfect Hall for Your <span className="text-secondary">Special Day</span>
+            </h1>
+            <p className="text-xl md:text-2xl opacity-90 max-w-2xl">
+              Book the most premium wedding halls and event venues across India with ease.
+            </p>
+          </div>
+
+          <div className="w-full max-w-5xl bg-white/10 backdrop-blur-xl p-4 md:p-8 rounded-2xl border border-white/20 shadow-2xl space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-secondary">Location</label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                  <Input placeholder="Which city?" className="bg-white/90 text-slate-900 pl-10 h-12 rounded-xl" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-secondary">Date</label>
+                <div className="relative">
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                  <Input placeholder="Select Date" type="date" className="bg-white/90 text-slate-900 pl-10 h-12 rounded-xl" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-secondary">Guests</label>
+                <div className="relative">
+                  <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                  <Input placeholder="How many?" type="number" className="bg-white/90 text-slate-900 pl-10 h-12 rounded-xl" />
+                </div>
+              </div>
+              <div className="flex items-end">
+                <Button className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-primary/20 transition-all">
+                  Search Halls
+                </Button>
+              </div>
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
+              <span className="opacity-70">Popular Cities:</span>
+              {['Mumbai', 'Delhi', 'Bangalore', 'Pune', 'Jaipur'].map((city) => (
+                <button key={city} className="px-4 py-1.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors">
+                  {city}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Featured Halls */}
+      <section className="py-20 container px-4" id="featured">
+        <div className="flex justify-between items-end mb-12">
+          <div className="space-y-2">
+            <h2 className="text-4xl font-bold text-primary">Featured <span className="text-secondary">Halls</span></h2>
+            <p className="text-muted-foreground text-lg">Handpicked premium venues for an unforgettable experience</p>
+          </div>
+          <Button variant="ghost" className="text-primary font-bold text-lg group">
+            View All <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+          </Button>
         </div>
-      </main>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {FEATURED_HALLS.map((hall) => (
+            <HallCard key={hall.id} {...hall} />
+          ))}
+        </div>
+      </section>
+
+      {/* Reels Section */}
+      <ReelsSection />
+
+      {/* Popular Halls */}
+      <section className="py-20 container px-4">
+        <div className="flex justify-between items-end mb-12">
+          <div className="space-y-2">
+            <h2 className="text-4xl font-bold text-primary">Popular <span className="text-secondary">Venues</span></h2>
+            <p className="text-muted-foreground text-lg">Trending wedding halls loved by our customers</p>
+          </div>
+          <Button variant="ghost" className="text-primary font-bold text-lg group">
+            View All <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {POPULAR_HALLS.map((hall) => (
+            <HallCard key={hall.id} {...hall} />
+          ))}
+        </div>
+      </section>
+
+      {/* AI Recommendation CTA */}
+      <section className="py-20 bg-slate-900 text-white">
+        <div className="container px-4">
+          <div className="bg-gradient-to-r from-primary to-primary-dark p-12 rounded-3xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-12">
+            <div className="relative z-10 max-w-2xl space-y-6">
+              <h2 className="text-4xl font-bold leading-tight">Can't decide? Let our AI recommend the perfect venue for you!</h2>
+              <p className="text-xl opacity-90">Our AI assistant analyzes your budget, guest count, and preferences to find your dream hall in seconds.</p>
+              <Button className="h-14 px-8 bg-white text-primary hover:bg-slate-100 font-bold text-lg rounded-2xl shadow-xl">
+                Try AI Recommendation
+              </Button>
+            </div>
+            <div className="relative w-full max-w-md aspect-square">
+              <Image 
+                src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&q=80&w=600" 
+                alt="AI Help" 
+                fill
+                className="object-cover rounded-2xl rotate-3 shadow-2xl"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
