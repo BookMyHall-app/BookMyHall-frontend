@@ -18,6 +18,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import * as React from 'react';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
+import api from '@/lib/api';
 
 const AMENITIES = [
   { icon: Wifi, name: 'Free Wi-Fi' },
@@ -47,33 +49,61 @@ const REVIEWS = [
 
 export default function HallDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = React.use(params);
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>(undefined);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [hall, setHall] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const hasMounted = useHasMounted();
 
-  const hall = {
-    id: resolvedParams.id,
-    name: 'The Grand Palace',
-    location: 'Bandra West, Mumbai',
-    price: 150000,
-    capacity: 1000,
-    rating: 4.8,
-    reviews: 124,
-    description: 'The Grand Palace is a premier wedding venue located in the heart of Mumbai. With its majestic architecture and state-of-the-art facilities, it offers a perfect blend of luxury and convenience for your special day. Our spacious hall can accommodate up to 1000 guests, and our dedicated team ensures every detail is taken care of.',
-    images: [
-      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=1200',
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=600',
-      'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&q=80&w=600',
-      'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&q=80&w=600',
-    ],
-  };
+  // Fetch hall data
+  React.useEffect(() => {
+    const fetchHall = async () => {
+      try {
+        const response = await api.get(`halls/${resolvedParams.id}`);
+        setHall(response.data);
+      } catch (error) {
+        console.error('Fetch hall error:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const handleBooking = () => {
+    fetchHall();
+    setDate(new Date());
+  }, [resolvedParams.id]);
+
+  const handleBooking = async () => {
     if (!date) {
       toast.error('Please select a date first');
       return;
     }
-    toast.success('Availability checked! Proceeding to booking...');
+    
+    try {
+      await api.post('bookings', {
+        hallId: resolvedParams.id,
+        bookingDate: date.toISOString(),
+      });
+      toast.success('Booking requested successfully!');
+    } catch (error: any) {
+      // Error handled by interceptor
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!hall) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <h1 className="text-2xl font-bold">Hall not found</h1>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
@@ -86,18 +116,38 @@ export default function HallDetailsPage({ params }: { params: Promise<{ id: stri
               alt={hall.name} 
               fill 
               className="object-cover group-hover:scale-105 transition-transform duration-700"
+              sizes="(max-width: 768px) 100vw, 50vw"
+              priority
             />
           </div>
           <div className="md:col-span-1 grid grid-rows-2 gap-4">
             <div className="relative rounded-2xl overflow-hidden group">
-              <Image src={hall.images[1]} alt={hall.name} fill className="object-cover group-hover:scale-110 transition-transform duration-500" />
+              <Image 
+                src={hall.images[1]} 
+                alt={hall.name} 
+                fill 
+                className="object-cover group-hover:scale-110 transition-transform duration-500" 
+                sizes="(max-width: 768px) 100vw, 25vw"
+              />
             </div>
             <div className="relative rounded-2xl overflow-hidden group">
-              <Image src={hall.images[2]} alt={hall.name} fill className="object-cover group-hover:scale-110 transition-transform duration-500" />
+              <Image 
+                src={hall.images[2]} 
+                alt={hall.name} 
+                fill 
+                className="object-cover group-hover:scale-110 transition-transform duration-500" 
+                sizes="(max-width: 768px) 100vw, 25vw"
+              />
             </div>
           </div>
           <div className="md:col-span-1 relative rounded-2xl overflow-hidden group">
-            <Image src={hall.images[3]} alt={hall.name} fill className="object-cover group-hover:scale-110 transition-transform duration-500" />
+            <Image 
+              src={hall.images[3]} 
+              alt={hall.name} 
+              fill 
+              className="object-cover group-hover:scale-110 transition-transform duration-500" 
+              sizes="(max-width: 768px) 100vw, 25vw"
+            />
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
               <span className="text-white font-bold text-lg">View All Photos</span>
             </div>
@@ -262,7 +312,10 @@ export default function HallDetailsPage({ params }: { params: Promise<{ id: stri
               <div className="flex justify-between items-end">
                 <div>
                   <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Price</p>
-                  <p className="text-3xl font-bold">₹{hall.price.toLocaleString()}<span className="text-sm font-normal opacity-70"> /day</span></p>
+                  <p className="text-3xl font-bold">
+                    {hasMounted ? `₹${hall.price.toLocaleString()}` : `₹${hall.price}`}
+                    <span className="text-sm font-normal opacity-70"> /day</span>
+                  </p>
                 </div>
                 <Badge className="bg-green-500 text-white border-none">Available</Badge>
               </div>
@@ -275,28 +328,34 @@ export default function HallDetailsPage({ params }: { params: Promise<{ id: stri
                     Select Wedding Date
                   </label>
                   <div className="border rounded-2xl p-2 bg-slate-50">
-                    <CalendarComponent
-                      mode="single"
-                      selected={date}
-                      onSelect={setDate}
-                      className="rounded-md"
-                    />
+                    {hasMounted ? (
+                      <CalendarComponent
+                        mode="single"
+                        selected={date}
+                        onSelect={setDate}
+                        className="rounded-md"
+                      />
+                    ) : (
+                      <div className="h-[300px] flex items-center justify-center">
+                        <p className="text-sm text-muted-foreground">Loading calendar...</p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-dashed">
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-600">Venue Rental</span>
-                    <span className="font-bold">₹{hall.price.toLocaleString()}</span>
+                    <span className="text-muted-foreground">Hall Price</span>
+                    <span className="font-bold">{hasMounted ? `₹${hall.price.toLocaleString()}` : `₹${hall.price}`}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-600">Service Fee (5%)</span>
-                    <span className="font-bold">₹{(hall.price * 0.05).toLocaleString()}</span>
+                    <span className="text-muted-foreground">Service Fee (5%)</span>
+                    <span className="font-bold">{hasMounted ? `₹${(hall.price * 0.05).toLocaleString()}` : `₹${hall.price * 0.05}`}</span>
                   </div>
                   <Separator />
-                  <div className="flex justify-between text-lg font-bold">
-                    <span>Total</span>
-                    <span className="text-primary">₹{(hall.price * 1.05).toLocaleString()}</span>
+                  <div className="flex justify-between items-center text-lg font-bold">
+                    <span>Total Amount</span>
+                    <span className="text-primary">{hasMounted ? `₹${(hall.price * 1.05).toLocaleString()}` : `₹${hall.price * 1.05}`}</span>
                   </div>
                 </div>
               </div>

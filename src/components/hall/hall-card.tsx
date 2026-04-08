@@ -4,10 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Star, Users, MapPin, Heart } from 'lucide-react';
+import { Star, Users, MapPin, Heart, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
+import { HallStatus } from '@/lib/store/use-auth-store';
 
 interface HallCardProps {
   id: string;
@@ -17,8 +19,10 @@ interface HallCardProps {
   capacity: number;
   rating: number;
   reviews: number;
-  image: string;
+  image?: string;
+  images?: string[];
   isFeatured?: boolean;
+  status?: HallStatus;
 }
 
 export default function HallCard({
@@ -30,9 +34,14 @@ export default function HallCard({
   rating,
   reviews,
   image,
+  images,
   isFeatured = false,
+  status = 'approved',
 }: HallCardProps) {
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const hasMounted = useHasMounted();
+
+  const displayImage = image || (images && images.length > 0 ? images[0] : 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=800');
 
   return (
     <motion.div
@@ -43,16 +52,24 @@ export default function HallCard({
         <Link href={`/hall/${id}`}>
           <div className="relative aspect-[4/3] overflow-hidden">
             <Image
-              src={image}
+              src={displayImage}
               alt={name}
               fill
               className="object-cover group-hover:scale-110 transition-transform duration-500"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
-            {isFeatured && (
-              <Badge className="absolute top-3 left-3 bg-primary text-white border-none px-3 py-1">
-                Featured
-              </Badge>
-            )}
+            <div className="absolute top-3 left-3 flex flex-col gap-2">
+              {isFeatured && (
+                <Badge className="bg-primary text-white border-none px-3 py-1 shadow-lg">
+                  Featured
+                </Badge>
+              )}
+              {status === 'approved' && (
+                <Badge className="bg-blue-600 text-white border-none px-3 py-1 shadow-lg flex items-center gap-1">
+                  <ShieldCheck className="h-3 w-3" /> Verified
+                </Badge>
+              )}
+            </div>
             <Button
               variant="ghost"
               size="icon"
@@ -76,7 +93,7 @@ export default function HallCard({
 
         <CardContent className="p-4 space-y-3">
           <div className="flex justify-between items-start">
-            <h3 className="font-bold text-lg line-clamp-1 group-hover:text-primary transition-colors">
+            <h3 className="font-bold text-lg line-clamp-1 group-hover:text-primary transition-colors flex items-center gap-2">
               {name}
             </h3>
           </div>
@@ -92,7 +109,7 @@ export default function HallCard({
               <span>{capacity} Guests</span>
             </div>
             <div className="text-primary font-bold">
-              ₹{price.toLocaleString()}/day
+              {hasMounted ? `₹${price.toLocaleString()}/day` : `₹${price}/day`}
             </div>
           </div>
         </CardContent>

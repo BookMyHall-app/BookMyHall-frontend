@@ -20,6 +20,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { toast } from 'sonner';
 import { useAuthStore } from '@/lib/store/use-auth-store';
 import { Loader2, Mail, Lock } from 'lucide-react';
+import api from '@/lib/api';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -44,22 +45,26 @@ export default function LoginPage() {
   async function onSubmit(values: LoginFormValues) {
     setIsLoading(true);
     try {
-      // Mock login
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const response = await api.post('auth/login', values);
+      const { user, token } = response.data;
       
-      const mockUser = {
-        id: '1',
-        name: 'Pranav Singh',
-        email: values.email,
-        role: 'user' as const,
-      };
-      const mockToken = 'mock-jwt-token';
+      setAuth(user, token);
       
-      setAuth(mockUser, mockToken);
       toast.success('Login successful!');
-      router.push('/');
-    } catch (error) {
-      toast.error('Invalid email or password');
+      
+      // Redirect based on role
+      if (user.role === 'owner') {
+        if (user.isVerified) {
+          router.push('/owner/dashboard');
+        } else {
+          router.push('/owner/verify');
+        }
+      } else {
+        router.push('/');
+      }
+    } catch (error: any) {
+      // Error is handled by axios interceptor toast
+      console.error('Login error:', error);
     } finally {
       setIsLoading(false);
     }
@@ -69,30 +74,37 @@ export default function LoginPage() {
     <div className="container relative min-h-screen flex items-center justify-center py-12 px-4">
       <div className="absolute inset-0 bg-slate-50 -z-10" />
       <Card className="w-full max-w-md border-none shadow-xl">
-        <CardHeader className="space-y-2 text-center">
-          <CardTitle className="text-3xl font-bold tracking-tight text-primary">
-            Welcome Back
-          </CardTitle>
-          <CardDescription>
-            Enter your credentials to access your account
-          </CardDescription>
+        <CardHeader className="space-y-4 text-center">
+          <div className="flex flex-col items-center space-y-2">
+            <Link href="/" className="flex items-center space-x-2">
+              <span className="text-3xl font-bold text-primary">BookMy<span className="text-secondary">Hall</span></span>
+            </Link>
+          </div>
+          <div className="space-y-1">
+            <CardTitle className="text-3xl font-bold tracking-tight text-primary">
+              Welcome Back
+            </CardTitle>
+            <CardDescription>
+              Enter your credentials to access your account
+            </CardDescription>
+          </div>
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
                 name="email"
-                render={({ field }) => (
+                render={({ field }: { field: any }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel className="font-semibold">Email Address</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
                           placeholder="name@example.com" 
                           {...field} 
-                          className="pl-10 h-11"
+                          className="pl-10 h-11 border-slate-200 focus:border-primary focus:ring-primary"
                         />
                       </div>
                     </FormControl>
@@ -103,13 +115,13 @@ export default function LoginPage() {
               <FormField
                 control={form.control}
                 name="password"
-                render={({ field }) => (
+                render={({ field }: { field: any }) => (
                   <FormItem>
                     <div className="flex items-center justify-between">
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel className="font-semibold">Password</FormLabel>
                       <Link 
                         href="/forgot-password" 
-                        className="text-xs text-primary hover:underline font-medium"
+                        className="text-xs text-primary hover:underline font-bold"
                       >
                         Forgot password?
                       </Link>
@@ -121,7 +133,7 @@ export default function LoginPage() {
                           type="password" 
                           placeholder="••••••••" 
                           {...field} 
-                          className="pl-10 h-11"
+                          className="pl-10 h-11 border-slate-200 focus:border-primary focus:ring-primary"
                         />
                       </div>
                     </FormControl>
@@ -131,7 +143,7 @@ export default function LoginPage() {
               />
               <Button 
                 type="submit" 
-                className="w-full h-11 bg-primary hover:bg-primary/90 text-white font-semibold text-lg"
+                className="w-full h-11 bg-primary hover:bg-primary/90 text-white font-bold text-lg shadow-lg shadow-primary/20 mt-2"
                 disabled={isLoading}
               >
                 {isLoading ? (

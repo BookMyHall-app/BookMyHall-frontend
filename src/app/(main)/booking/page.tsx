@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { 
@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 
 const MOCK_BOOKINGS = [
   {
@@ -40,6 +41,7 @@ const MOCK_BOOKINGS = [
 
 export default function BookingPage() {
   const [activeTab, setActiveTab] = useState<'active' | 'past'>('active');
+  const hasMounted = useHasMounted();
 
   return (
     <div className="min-h-screen bg-slate-50 py-12">
@@ -84,6 +86,7 @@ export default function BookingPage() {
                           alt={booking.hallName} 
                           fill 
                           className="object-cover group-hover:scale-105 transition-transform duration-700" 
+                          sizes="(max-width: 768px) 100vw, 33vw"
                         />
                         <div className="absolute top-4 left-4">
                           <Badge className={`${booking.status === 'Confirmed' ? 'bg-green-500' : 'bg-yellow-500'} text-white border-none px-4 py-1.5 rounded-full font-bold shadow-lg`}>
@@ -104,7 +107,9 @@ export default function BookingPage() {
                             </div>
                             <div className="text-right">
                               <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Total Paid</p>
-                              <p className="text-2xl font-bold text-primary">₹{booking.amount.toLocaleString()}</p>
+                              <p className="text-2xl font-bold text-primary">
+                                {hasMounted ? `₹${booking.amount.toLocaleString()}` : `₹${booking.amount}`}
+                              </p>
                             </div>
                           </div>
 

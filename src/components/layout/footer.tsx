@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
-import { Facebook, Instagram, Twitter, Mail, Phone, MapPin } from 'lucide-react';
+import { Globe, MessageCircle, Share2, Mail, Phone, MapPin } from 'lucide-react';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 
 const FOOTER_LINKS = {
   Product: [
@@ -22,6 +25,8 @@ const FOOTER_LINKS = {
 };
 
 export default function Footer() {
+  const hasMounted = useHasMounted();
+
   return (
     <footer className="w-full bg-slate-900 text-slate-100 py-12">
       <div className="container px-4">
@@ -37,13 +42,13 @@ export default function Footer() {
             </p>
             <div className="flex space-x-4">
               <Link href="#" className="hover:text-primary transition-colors">
-                <Facebook className="h-5 w-5" />
+                <Globe className="h-5 w-5" />
               </Link>
               <Link href="#" className="hover:text-primary transition-colors">
-                <Instagram className="h-5 w-5" />
+                <MessageCircle className="h-5 w-5" />
               </Link>
               <Link href="#" className="hover:text-primary transition-colors">
-                <Twitter className="h-5 w-5" />
+                <Share2 className="h-5 w-5" />
               </Link>
             </div>
           </div>
@@ -80,7 +85,7 @@ export default function Footer() {
             </div>
           </div>
           <p className="text-slate-400 text-sm">
-            © {new Date().getFullYear()} BookMyHall. All rights reserved.
+            © {hasMounted ? new Date().getFullYear() : '2026'} BookMyHall. All rights reserved.
           </p>
         </div>
       </div>

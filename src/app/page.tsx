@@ -1,3 +1,5 @@
+'use client';
+
 import HallCard from '@/components/hall/hall-card';
 import ReelsSection from '@/components/hall/reels-section';
 import { Button } from '@/components/ui/button';
@@ -5,8 +7,13 @@ import { Input } from '@/components/ui/input';
 import { Search, Filter, ArrowRight, Star, Users, Calendar } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
+import { Hall } from '@/lib/store/use-auth-store';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import api from '@/lib/api';
 
-const FEATURED_HALLS = [
+const STATIC_FEATURED_HALLS = [
   {
     id: '1',
     name: 'The Grand Palace',
@@ -76,6 +83,38 @@ const POPULAR_HALLS = [
 ];
 
 export default function Home() {
+  const hasMounted = useHasMounted();
+  const router = useRouter();
+  const [dynamicHalls, setDynamicHalls] = useState<Hall[]>([]);
+  const [searchLocation, setSearchLocation] = useState("");
+
+  useEffect(() => {
+    if (hasMounted) {
+      const fetchHalls = async () => {
+        try {
+          const response = await api.get('halls');
+          setDynamicHalls(response.data.filter((h: any) => h.status === 'approved'));
+        } catch (error) {
+          console.error('Fetch halls error:', error);
+        }
+      };
+      fetchHalls();
+    }
+  }, [hasMounted]);
+
+  const handleSearch = () => {
+    console.log('Search Halls clicked', { searchLocation });
+    router.push(`/map?location=${encodeURIComponent(searchLocation)}`);
+  };
+
+  const handleCityClick = (city: string) => {
+    console.log(`City clicked: ${city}`);
+    router.push(`/map?location=${encodeURIComponent(city)}`);
+  };
+
+  const featuredHalls = [...STATIC_FEATURED_HALLS, ...dynamicHalls.filter(h => (h.rating ?? 0) >= 4.5)].slice(0, 3);
+  const popularHalls = [...POPULAR_HALLS, ...dynamicHalls].slice(0, 6);
+
   return (
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
@@ -86,6 +125,7 @@ export default function Home() {
           fill
           priority
           className="object-cover"
+          sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
         
@@ -105,25 +145,46 @@ export default function Home() {
                 <label className="text-xs font-bold uppercase tracking-wider text-secondary">Location</label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                  <Input placeholder="Which city?" className="bg-white/90 text-slate-900 pl-10 h-12 rounded-xl" />
+                  <Input 
+                    placeholder="Which city?" 
+                    className="bg-white/90 text-slate-900 pl-10 h-12 rounded-xl" 
+                    suppressHydrationWarning
+                    value={searchLocation}
+                    onChange={(e) => setSearchLocation(e.target.value)}
+                  />
                 </div>
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-secondary">Date</label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                  <Input placeholder="Select Date" type="date" className="bg-white/90 text-slate-900 pl-10 h-12 rounded-xl" />
+                  <Input 
+                    placeholder="Select Date" 
+                    type="date" 
+                    className="bg-white/90 text-slate-900 pl-10 h-12 rounded-xl" 
+                    suppressHydrationWarning
+                    defaultValue={hasMounted ? "" : undefined}
+                  />
                 </div>
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-secondary">Guests</label>
                 <div className="relative">
                   <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                  <Input placeholder="How many?" type="number" className="bg-white/90 text-slate-900 pl-10 h-12 rounded-xl" />
+                  <Input 
+                    placeholder="How many?" 
+                    type="number" 
+                    className="bg-white/90 text-slate-900 pl-10 h-12 rounded-xl" 
+                    suppressHydrationWarning
+                  />
                 </div>
               </div>
               <div className="flex items-end">
-                <Button className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-primary/20 transition-all">
+                <Button 
+                  className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-primary/20 transition-all"
+                  suppressHydrationWarning
+                  onClick={handleSearch}
+                >
                   Search Halls
                 </Button>
               </div>
@@ -132,7 +193,12 @@ export default function Home() {
             <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
               <span className="opacity-70">Popular Cities:</span>
               {['Mumbai', 'Delhi', 'Bangalore', 'Pune', 'Jaipur'].map((city) => (
-                <button key={city} className="px-4 py-1.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors">
+                <button 
+                  key={city} 
+                  className="px-4 py-1.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors"
+                  suppressHydrationWarning
+                  onClick={() => handleCityClick(city)}
+                >
                   {city}
                 </button>
               ))}
@@ -148,15 +214,22 @@ export default function Home() {
             <h2 className="text-4xl font-bold text-primary">Featured <span className="text-secondary">Halls</span></h2>
             <p className="text-muted-foreground text-lg">Handpicked premium venues for an unforgettable experience</p>
           </div>
-          <Button variant="ghost" className="text-primary font-bold text-lg group">
-            View All <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+          <Button variant="ghost" className="text-primary font-bold text-lg group" asChild>
+            <Link href="/map">
+              View All <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+            </Link>
           </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {FEATURED_HALLS.map((hall) => (
+          {hasMounted ? featuredHalls.map((hall) => (
             <HallCard key={hall.id} {...hall} />
-          ))}
+          )) : (
+            // Placeholder/Skeleton during SSR
+            [1, 2, 3].map((i) => (
+              <div key={i} className="bg-slate-100 animate-pulse h-[400px] rounded-2xl" />
+            ))
+          )}
         </div>
       </section>
 
@@ -170,15 +243,22 @@ export default function Home() {
             <h2 className="text-4xl font-bold text-primary">Popular <span className="text-secondary">Venues</span></h2>
             <p className="text-muted-foreground text-lg">Trending wedding halls loved by our customers</p>
           </div>
-          <Button variant="ghost" className="text-primary font-bold text-lg group">
-            View All <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+          <Button variant="ghost" className="text-primary font-bold text-lg group" asChild>
+            <Link href="/map">
+              View All <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+            </Link>
           </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {POPULAR_HALLS.map((hall) => (
+          {hasMounted ? popularHalls.map((hall) => (
             <HallCard key={hall.id} {...hall} />
-          ))}
+          )) : (
+            // Placeholder/Skeleton during SSR
+            [1, 2, 3].map((i) => (
+              <div key={i} className="bg-slate-100 animate-pulse h-[400px] rounded-2xl" />
+            ))
+          )}
         </div>
       </section>
 
@@ -189,8 +269,11 @@ export default function Home() {
             <div className="relative z-10 max-w-2xl space-y-6">
               <h2 className="text-4xl font-bold leading-tight">Can't decide? Let our AI recommend the perfect venue for you!</h2>
               <p className="text-xl opacity-90">Our AI assistant analyzes your budget, guest count, and preferences to find your dream hall in seconds.</p>
-              <Button className="h-14 px-8 bg-white text-primary hover:bg-slate-100 font-bold text-lg rounded-2xl shadow-xl">
-                Try AI Recommendation
+              <Button 
+                className="h-14 px-8 bg-white text-primary hover:bg-slate-100 font-bold text-lg rounded-2xl shadow-xl"
+                asChild
+              >
+                <Link href="/planner">Try AI Recommendation</Link>
               </Button>
             </div>
             <div className="relative w-full max-w-md aspect-square">

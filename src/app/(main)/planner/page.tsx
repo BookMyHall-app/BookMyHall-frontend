@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Sparkles, Package, Calculator, 
   MessageSquare, Users, TrendingUp,
   Plus, Send, User, Bot, CheckCircle2,
-  PieChart, DollarSign, ListTodo
+  PieChart, DollarSign, ListTodo, Building2, ChevronRight
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,12 +15,14 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 
 export default function PlannerPage() {
   const [messages, setMessages] = useState([
     { role: 'bot', content: "Hello! I'm your BookMyHall AI assistant. Tell me about your dream wedding and I'll help you find the perfect venue!" },
   ]);
   const [inputValue, setInputValue] = useState('');
+  const hasMounted = useHasMounted();
 
   const handleSendMessage = () => {
     if (!inputValue.trim()) return;
@@ -39,7 +41,8 @@ export default function PlannerPage() {
           <p className="text-muted-foreground text-lg">Your all-in-one toolkit for the perfect wedding.</p>
         </div>
 
-        <Tabs defaultValue="ai" className="space-y-8">
+        {hasMounted ? (
+          <Tabs defaultValue="ai" className="space-y-8">
           <TabsList className="bg-white p-1 rounded-2xl shadow-sm border w-full justify-start overflow-x-auto h-auto">
             <TabsTrigger value="ai" className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
               <Sparkles className="h-4 w-4" /> AI Recommendation
@@ -271,6 +274,9 @@ export default function PlannerPage() {
             </div>
           </TabsContent>
         </Tabs>
+        ) : (
+          <div className="h-[600px] bg-white rounded-3xl animate-pulse" />
+        )}
       </div>
     </div>
   );

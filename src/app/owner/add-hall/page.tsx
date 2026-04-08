@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -26,12 +26,17 @@ import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
+import OwnerLayout from '@/components/owner/owner-layout';
+import { useAuthStore } from '@/lib/store/use-auth-store';
+import { useRouter } from 'next/navigation';
+import api from '@/lib/api';
 
 const addHallSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters'),
   location: z.string().min(5, 'Location must be at least 5 characters'),
-  capacity: z.coerce.number().min(10, 'Capacity must be at least 10'),
-  price: z.coerce.number().min(1000, 'Price must be at least 1000'),
+  capacity: z.number().min(10, 'Capacity must be at least 10'),
+  price: z.number().min(1000, 'Price must be at least 1000'),
   description: z.string().min(20, 'Description must be at least 20 characters'),
   amenities: z.array(z.string()).min(1, 'Select at least one amenity'),
 });
@@ -47,6 +52,17 @@ const AMENITIES = [
 export default function AddHallPage() {
   const [step, setStep] = useState(1);
   const [images, setImages] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const hasMounted = useHasMounted();
+  const { user } = useAuthStore();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (hasMounted && user?.verificationStatus !== 'verified') {
+      toast.error('Please verify your account before adding a hall');
+      router.push('/owner/verify');
+    }
+  }, [hasMounted, user, router]);
   
   const form = useForm<AddHallFormValues>({
     resolver: zodResolver(addHallSchema),
@@ -81,16 +97,26 @@ export default function AddHallPage() {
       return;
     }
     
-    toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {
-      loading: 'Adding your hall...',
-      success: 'Hall added successfully!',
-      error: 'Failed to add hall',
-    });
+    setIsLoading(true);
+    try {
+      await api.post('halls', {
+        ...values,
+        images: images,
+      });
+      
+      toast.success('Hall submitted for approval!');
+      router.push('/owner/dashboard');
+    } catch (error: any) {
+      // Error handled by interceptor
+      console.error('Add hall error:', error);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4">
-      <div className="container max-w-4xl mx-auto space-y-8">
+    <OwnerLayout>
+      <div className="space-y-8">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild className="rounded-full bg-white shadow-sm">
             <Link href="/owner/dashboard"><ArrowLeft className="h-5 w-5" /></Link>
@@ -102,7 +128,7 @@ export default function AddHallPage() {
         </div>
 
         {/* Stepper UI */}
-        <div className="flex items-center justify-between px-12 relative mb-12">
+        <div className="flex items-center justify-between px-12 relative mb-12 max-w-4xl mx-auto">
           <div className="absolute top-1/2 left-12 right-12 h-0.5 bg-slate-200 -translate-y-1/2 -z-10" />
           {[1, 2, 3].map((s) => (
             <div 
@@ -116,7 +142,7 @@ export default function AddHallPage() {
           ))}
         </div>
 
-        <Card className="border-none shadow-2xl rounded-3xl overflow-hidden bg-white">
+        <Card className="border-none shadow-2xl rounded-3xl overflow-hidden bg-white max-w-4xl mx-auto">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="p-8 md:p-12">
               <AnimatePresence mode="wait">
@@ -170,7 +196,13 @@ export default function AddHallPage() {
                             <FormControl>
                               <div className="relative">
                                 <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                                <Input type="number" placeholder="500" {...field} className="pl-10 h-12 bg-slate-50 border-none rounded-xl" />
+                                <Input 
+                                  type="number" 
+                                  placeholder="500" 
+                                  {...field} 
+                                  onChange={(e) => field.onChange(Number(e.target.value))}
+                                  className="pl-10 h-12 bg-slate-50 border-none rounded-xl" 
+                                />
                               </div>
                             </FormControl>
                             <FormMessage />
@@ -186,7 +218,13 @@ export default function AddHallPage() {
                             <FormControl>
                               <div className="relative">
                                 <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                                <Input type="number" placeholder="100000" {...field} className="pl-10 h-12 bg-slate-50 border-none rounded-xl" />
+                                <Input 
+                                  type="number" 
+                                  placeholder="100000" 
+                                  {...field} 
+                                  onChange={(e) => field.onChange(Number(e.target.value))}
+                                  className="pl-10 h-12 bg-slate-50 border-none rounded-xl" 
+                                />
                               </div>
                             </FormControl>
                             <FormMessage />
@@ -322,7 +360,10 @@ export default function AddHallPage() {
                           <h2 className="text-3xl font-bold text-slate-900">{form.getValues('name') || 'Your Hall Name'}</h2>
                           <p className="text-slate-500 flex items-center mt-1"><MapPin className="h-4 w-4 mr-1" /> {form.getValues('location') || 'Mumbai, Maharashtra'}</p>
                         </div>
-                        <p className="text-3xl font-bold text-primary">₹{form.getValues('price').toLocaleString() || '0'}<span className="text-sm font-normal text-slate-400"> /day</span></p>
+                        <p className="text-3xl font-bold text-primary">
+                          {hasMounted ? `₹${form.getValues('price').toLocaleString()}` : `₹${form.getValues('price')}`}
+                          <span className="text-sm font-normal text-slate-400"> /day</span>
+                        </p>
                       </div>
                       
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
@@ -378,6 +419,6 @@ export default function AddHallPage() {
           </Form>
         </Card>
       </div>
-    </div>
+    </OwnerLayout>
   );
 }

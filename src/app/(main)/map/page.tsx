@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { GoogleMap, useJsApiLoader, Marker, InfoWindow } from '@react-google-maps/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 
 const MOCK_HALLS = [
   {
@@ -53,6 +54,7 @@ const center = {
 
 export default function MapPage() {
   const [selectedHall, setSelectedHall] = useState<any>(null);
+  const hasMounted = useHasMounted();
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
@@ -69,7 +71,11 @@ export default function MapPage() {
           </h1>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search areas..." className="pl-10 h-11 bg-slate-50 border-none rounded-xl" />
+            <Input 
+              placeholder="Search areas..." 
+              className="pl-10 h-11 bg-slate-50 border-none rounded-xl" 
+              suppressHydrationWarning
+            />
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" className="rounded-full text-xs font-bold border-slate-200">
@@ -90,7 +96,7 @@ export default function MapPage() {
             >
               <CardContent className="p-4 flex gap-4">
                 <div className="relative w-24 h-24 flex-shrink-0 rounded-xl overflow-hidden">
-                  <Image src={hall.image} alt={hall.name} fill className="object-cover" />
+                  <Image src={hall.image} alt={hall.name} fill className="object-cover" sizes="96px" />
                 </div>
                 <div className="flex-1 space-y-2">
                   <h3 className="font-bold text-slate-900 leading-tight">{hall.name}</h3>
@@ -99,7 +105,9 @@ export default function MapPage() {
                     <span className="font-bold text-slate-700">{hall.rating}</span>
                     <span>• {hall.capacity} Guests</span>
                   </div>
-                  <p className="text-primary font-bold text-sm">₹{hall.price.toLocaleString()}/day</p>
+                  <p className="text-primary font-bold text-sm">
+                    {hasMounted ? `₹${hall.price.toLocaleString()}/day` : `₹${hall.price}/day`}
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -164,7 +172,9 @@ export default function MapPage() {
                   </div>
                   <h4 className="font-bold text-sm">{selectedHall.name}</h4>
                   <div className="flex justify-between items-center">
-                    <span className="text-primary font-bold text-sm">₹{selectedHall.price.toLocaleString()}</span>
+                    <span className="text-primary font-bold text-sm">
+                      {hasMounted ? `₹${selectedHall.price.toLocaleString()}` : `₹${selectedHall.price}`}
+                    </span>
                     <Link href={`/hall/${selectedHall.id}`} className="text-xs text-blue-600 hover:underline">Details</Link>
                   </div>
                 </div>

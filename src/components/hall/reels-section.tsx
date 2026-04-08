@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Play, Eye, Heart } from 'lucide-react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 
 const MOCK_REELS = [
   {
@@ -44,6 +45,31 @@ const MOCK_REELS = [
 ];
 
 export default function ReelsSection() {
+  const hasMounted = useHasMounted();
+
+  if (!hasMounted) {
+    return (
+      <section className="py-12 bg-slate-50 overflow-hidden">
+        <div className="container px-4">
+          <div className="flex justify-between items-end mb-8">
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold text-primary">Wedding <span className="text-secondary">Reels</span></h2>
+              <p className="text-muted-foreground">Short video walkthroughs of our best halls</p>
+            </div>
+            <button className="text-sm font-semibold text-primary hover:underline">View All Reels</button>
+          </div>
+          <div className="flex overflow-x-auto gap-4 pb-6 scrollbar-hide snap-x">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="flex-shrink-0 w-60 snap-start">
+                <div className="bg-slate-200 animate-pulse rounded-xl aspect-[9/16]" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="py-12 bg-slate-50 overflow-hidden">
       <div className="container px-4">
@@ -68,6 +94,7 @@ export default function ReelsSection() {
                   alt={reel.title}
                   fill
                   className="object-cover group-hover:scale-110 transition-transform duration-700"
+                  sizes="240px"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 

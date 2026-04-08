@@ -39,6 +39,16 @@ function useChart() {
   return context
 }
 
+function useHasMounted() {
+  const [hasMounted, setHasMounted] = React.useState(false)
+
+  React.useEffect(() => {
+    setHasMounted(true)
+  }, [])
+
+  return hasMounted
+}
+
 function ChartContainer({
   id,
   className,
@@ -145,6 +155,7 @@ function ChartTooltipContent({
     "accessibilityLayer"
   >) {
   const { config } = useChart()
+  const hasMounted = useHasMounted()
 
   const tooltipLabel = React.useMemo(() => {
     if (hideLabel || !payload?.length) {
@@ -255,7 +266,9 @@ function ChartTooltipContent({
                       {item.value != null && (
                         <span className="font-mono font-medium text-foreground tabular-nums">
                           {typeof item.value === "number"
-                            ? item.value.toLocaleString()
+                            ? hasMounted
+                              ? item.value.toLocaleString()
+                              : String(item.value)
                             : String(item.value)}
                         </span>
                       )}
